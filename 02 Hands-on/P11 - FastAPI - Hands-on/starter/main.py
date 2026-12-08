@@ -57,4 +57,15 @@ def tambah_matkul(m: MatkulIn):
     DATA.append(baru)
     return baru
 
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, m: MatkulIn):
+    for idx, item in enumerate(DATA):
+        if item["kode"] == kode:
+            if m.kode != kode and any(other["kode"] == m.kode for other in DATA):
+                raise HTTPException(status_code=409, detail="Kode sudah ada")
+            diubah = {"id": item["id"], **m.model_dump()}
+            DATA[idx] = diubah
+            return diubah
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
