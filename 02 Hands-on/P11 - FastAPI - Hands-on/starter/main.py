@@ -36,6 +36,14 @@ def detail_matkul(kode: str):
             return m
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+# TAMBAHAN (2.4)
+@app.get("/halo/{nama}")
+def halo(nama: str):
+    return {"pesan": f"Halo, {nama}"}
+
+# TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
