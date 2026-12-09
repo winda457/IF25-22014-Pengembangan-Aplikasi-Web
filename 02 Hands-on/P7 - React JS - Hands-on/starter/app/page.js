@@ -21,6 +21,7 @@ export default function Beranda() {
   const [nama, setNama] = useState("");
   const [sks, setSks] = useState("");
   const [pesanForm, setPesanForm] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({}); // BARU 4.4
 
   useEffect(() => {
     fetch(`${API_URL}/matkul`)
@@ -34,12 +35,23 @@ export default function Beranda() {
   async function kirim(e) {
     e.preventDefault();
     setPesanForm("");
+    setFieldErrors({}); // BARU 4.4
     try {
       const res = await fetch(`${API_URL}/matkul`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kode: kode.trim(), nama: nama.trim(), sks: Number(sks) }),
       });
+      if (res.status === 422) { // BARU 4.4
+        const { detail } = await res.json();
+        const errors = {};
+        for (const err of detail) {
+          const field = err.loc?.[err.loc.length - 1];
+          if (field && !errors[field]) errors[field] = err.msg;
+        }
+        setFieldErrors(errors);
+        return;
+      }
       if (!res.ok) {
         setPesanForm(`Gagal menambah (status ${res.status})`);
         return;
@@ -71,18 +83,21 @@ export default function Beranda() {
       ))}
 
       <h2>Tambah mata kuliah</h2>
-      <form onSubmit={kirim}>
+      <form onSubmit={kirim} noValidate>{/* BARU 4.4 */}
         <p>
           <label htmlFor="kode">Kode </label>
           <input id="kode" value={kode} onChange={(e) => setKode(e.target.value)} />
+          {fieldErrors.kode && <p role="alert">{fieldErrors.kode}</p>}{/* BARU 4.4 */}
         </p>
         <p>
           <label htmlFor="nama">Nama </label>
           <input id="nama" value={nama} onChange={(e) => setNama(e.target.value)} />
+          {fieldErrors.nama && <p role="alert">{fieldErrors.nama}</p>}{/* BARU 4.4 */}
         </p>
         <p>
           <label htmlFor="sks">SKS </label>
           <input id="sks" value={sks} onChange={(e) => setSks(e.target.value)} />
+          {fieldErrors.sks && <p role="alert">{fieldErrors.sks}</p>}{/* BARU 4.4 */}
         </p>
         <button type="submit">Tambah</button>
         {pesanForm && <p role="alert">{pesanForm}</p>}
